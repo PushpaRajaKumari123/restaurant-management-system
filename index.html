@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ELITE CRAVINGS</title>
+<style>
+body {
+  font-family: Arial;
+  margin:0;
+  background: url('https://image.slidesdocs.com/responsive-images/background/immerse-yourself-in-the-timeless-charm-of-a-yellow-and-beige-classic-style-interior-a-3d-render-of-a-ballroom-and-restaurant-powerpoint-background_ba6382a7e1__960_540.jpg') no-repeat center center fixed;
+  background-size: cover;
+}
+
+header{
+  background: linear-gradient(to right,#1e7e34,#28a745);
+  color:black;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
+header h2{
+  margin:5px 0;
+}
+
+nav{
+  margin-top:10px;
+  display:flex;
+  flex-direction:row; /* horizontal layout */
+  justify-content:center;
+  align-items:center;
+  gap:15px; /* space between buttons */
+}
+
+nav button {
+  width: 150px;
+  padding: 10px;
+  background: transparent;
+  color: white;
+  border: 2px solid #fff;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+nav button:hover {
+  background: #28a745;
+  color: white;
+  box-shadow: 0 0 10px #28a745,
+              0 0 20px #28a745,
+              0 0 40px #28a745;
+}
+
+nav button{
+  margin:5px;
+  padding:10px;
+  background:transparent;
+  color:white;
+  border:none;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.section{display:none;padding:20px;}
+.active{display:block;}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(8px);
+  padding:20px;
+  border-radius:12px;
+}
+
+input,select,button{
+  padding:10px;
+  margin:6px 0;
+  width:100%;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.1);
+}
+
+button{background:#007bff;color:white;border:none;cursor:pointer;}
+
+.table{width:100%;border-collapse:collapse;background:rgba(255,255,255,0.08);} 
+th,td{padding:10px;border:1px solid rgba(255,255,255,0.2);text-align:center;}
+
+.hero{
+  text-align:center;
+  padding:40px 20px; /* reduced height */
+  color:white;
+  background: rgba(0,0,0,0.5);
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<h2>ELITE CRAVINGS</h2>
+<nav>
+<button onclick="showSection('about')">About</button>
+<button onclick="showSection('menu')">Menu</button>
+<button onclick="showSection('orders')">Orders</button>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Welcome to ELITE CRAVINGS</h1>
+<p>Experience delicious food with modern technology 🍽️</p>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="section active container">
+<h2>About Us</h2>
+<p><b>The Glass Plate</b> is a modern restaurant that blends delicious cuisine with digital convenience.</p>
+<p>We specialize in fast food and fusion dishes prepared with high-quality ingredients and hygienic practices.</p>
+<p><b>Our Special Dish:</b> Chicken Lollipops 🍗</p>
+<p>Our system allows customers to view menu items, place orders, and calculate bills easily using a web-based interface.</p>
+<p>We aim to provide a seamless dining experience using technology.</p>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="section container">
+<h2>Menu Card</h2>
+<table class="table">
+<thead><tr><th>Item</th><th>Price (₹)</th></tr></thead>
+<tbody id="menuTable"></tbody>
+</table>
+</div>
+
+<!-- ORDERS -->
+<div id="orders" class="section container">
+<h2>Order & Billing</h2>
+<input type="text" id="customerName" placeholder="Customer Name">
+<select id="itemSelect" onchange="setPrice()"></select>
+<input type="number" id="price" readonly>
+<input type="number" id="quantity" placeholder="Quantity">
+<button onclick="addOrder()">Add Order</button>
+
+<table class="table">
+<thead><tr><th>Name</th><th>Item</th><th>Qty</th><th>Total</th></tr></thead>
+<tbody id="orderTable"></tbody>
+</table>
+
+<h3>Total Bill: ₹<span id="grandTotal">0</span></h3>
+</div>
+
+<script>
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+const menu=[
+{item:"Ramen",price:380},
+{item:"Chicken Strips",price:250},
+{item:"Chicken Lollipops",price:270},
+{item:"Chicken Popcorn",price:230},
+{item:"French Fries",price:120},
+{item:"Pizza",price:220},
+{item:"Burger",price:240},
+{item:"Coke (Mini)",price:40},
+{item:"Coke (Large)",price:80}
+];
+
+let orders=[];
+
+function loadMenu(){
+let menuTable=document.getElementById("menuTable");
+let itemSelect=document.getElementById("itemSelect");
+menuTable.innerHTML="";
+itemSelect.innerHTML="";
+menu.forEach(m=>{
+menuTable.innerHTML+=`<tr><td>${m.item}</td><td>${m.price}</td></tr>`;
+itemSelect.innerHTML+=`<option value="${m.item}" data-price="${m.price}">${m.item}</option>`;
+});
+setPrice();
+}
+
+function setPrice(){
+let select=document.getElementById("itemSelect");
+let price=select.options[select.selectedIndex].getAttribute("data-price");
+document.getElementById("price").value=price;
+}
+
+function addOrder(){
+let name=document.getElementById("customerName").value;
+let item=document.getElementById("itemSelect").value;
+let price=parseFloat(document.getElementById("price").value);
+let qty=parseInt(document.getElementById("quantity").value);
+
+if(!name||isNaN(qty)){
+alert("Enter valid details");
+return;
+}
+
+orders.push({name,item,price,qty});
+displayOrders();
+}
+
+function displayOrders(){
+let table=document.getElementById("orderTable");
+table.innerHTML="";
+let total=0;
+orders.forEach(o=>{
+table.innerHTML+=`<tr><td>${o.name}</td><td>${o.item}</td><td>${o.qty}</td><td>${o.price*o.qty}</td></tr>`;
+total+=o.price*o.qty;
+});
+document.getElementById("grandTotal").innerText=total;
+}
+
+loadMenu();
+</script>
+
+</body>
+</html>
